@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة إعداد التحاضير والاختبارات</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+        
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .input-field {
+            transition: border-color 0.3s ease;
+        }
+        
+        .input-field:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .document-preview {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            direction: rtl;
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .history-item {
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            background-color: #f9fafb;
+            transform: translateX(-5px);
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .document-preview, .document-preview * {
+                visibility: visible;
+            }
+            .document-preview {
+                position: absolute;
+                right: 0;
+                top: 0;
+                width: 100%;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="min-h-full">
+  <div class="w-full min-h-full bg-gray-50"><!-- Header -->
+   <header class="gradient-bg text-white py-8 no-print">
+    <div class="container mx-auto px-6">
+     <h1 id="appTitle" class="text-4xl font-bold text-center mb-2">مُعِدّ الدروس والاختبارات</h1>
+     <p id="welcomeMessage" class="text-center text-xl opacity-90">أهلاً بك في منصة إعداد التحاضير والاختبارات – المنهج السعودي</p>
+    </div>
+   </header>
+   <div class="container mx-auto px-6 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8"><!-- Form Section -->
+     <div class="lg:col-span-2">
+      <div class="bg-white rounded-2xl card-shadow p-8 no-print">
+       <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">بيانات الدرس أو الاختبار</h2>
+       <form id="preparationForm" class="space-y-6"><!-- Subject -->
+        <div><label for="subject" id="subjectLabel" class="block text-lg font-semibold text-gray-700 mb-2">المادة الدراسية</label> <select id="subject" required class="input-field w-full px-4 py-3 border-2 border-gray-300 rounded-lg text-lg"> <option value="">اختر المادة</option> <option value="قرآن كريم">القرآن الكريم</option> <option value="تفسير">التفسير</option> <option value="حديث">الحديث والسيرة</option> <option value="فقه">الفقه</option> <option value="توحيد">التوحيد</option> <option value="لغة عربية">اللغة العربية</option> <option value="رياضيات">الرياضيات</option> <option value="علوم">العلوم</option> <option value="فيزياء">الفيزياء</option> <option value="كيمياء">الكيمياء</option> <option value="أحياء">الأحياء</option> <option value="إنجليزي">اللغة الإنجليزية</option> <option value="اجتماعيات">الدراسات الاجتماعية</option> <option value="حاسب">الحاسب الآلي</option> <option value="مهارات حياتية">المهارات الحياتية والأسرية</option> <option value="تربية فنية">التربية الفنية</option> <option value="تربية بدنية">التربية البدنية</option> </select>
+        </div><!-- Stage -->
+        <div><label for="stage" id="stageLabel" class="block text-lg font-semibold text-gray-700 mb-2">المرحلة التعليمية</label> <select id="stage" required class="input-field w-full px-4 py-3 border-2 border-gray-300 rounded-lg text-lg"> <option value="">اختر المرحلة</option> <option value="ابتدائي">الابتدائية</option> <option value="متوسط">المتوسطة</option> <option value="ثانوي">الثانوية</option> </select>
+        </div><!-- Grade -->
+        <div><label for="grade" id="gradeLabel" class="block text-lg font-semibold text-gray-700 mb-2">الصف الدراسي</label> <select id="grade" required class="input-field w-full px-4 py-3 border-2 border-gray-300 rounded-lg text-lg"> <option value="">اختر الصف</option> </select>
+        </div><!-- Semester -->
+        <div><label for="semester" class="block text-lg font-semibold text-gray-700 mb-2">الفصل الدراسي</label> <select id="semester" required class="input-field w-full px-4 py-3 border-2 border-gray-300 rounded-lg text-lg"> <option value="">اختر الفصل</option> <option value="الأول">الفصل الدراسي الأول</option> <option value="الثاني">الفصل الدراسي الثاني</option> <option value="الثالث">الفصل الدراسي الثالث</option> </select>
+        </div><!-- Lesson Title -->
+        <div><label for="lessonTitle" class="block text-lg font-semibold text-gray-700 mb-2">عنوان الدرس أو الوحدة</label> <input type="text" id="lessonTitle" required placeholder="مثال: الماء ومكوناته" class="input-field w-full px-4 py-3 border-2 border-gray-300 rounded-lg text-lg">
+        </div><!-- Output Type -->
+        <div><label class="block text-lg font-semibold text-gray-700 mb-3">نوع المخرج المطلوب</label>
+         <div class="space-y-3"><label class="flex items-center space-x-3 space-x-reverse cursor-pointer"> <input type="radio" name="outputType" value="تحضير" required class="w-5 h-5 text-purple-600"> <span class="text-lg">تحضير درس فقط</span> </label> <label class="flex items-center space-x-3 space-x-reverse cursor-pointer"> <input type="radio" name="outputType" value="اختبار" required class="w-5 h-5 text-purple-600"> <span class="text-lg">اختبار فقط</span> </label> <label class="flex items-center space-x-3 space-x-reverse cursor-pointer"> <input type="radio" name="outputType" value="كلاهما" required class="w-5 h-5 text-purple-600"> <span class="text-lg">تحضير واختبار معاً</span> </label>
+         </div>
+        </div><!-- Submit Button --> <button type="submit" id="submitBtn" class="btn-primary w-full gradient-bg text-white py-4 rounded-lg text-xl font-bold"> <span id="submitBtnText">إنشاء المخرج التعليمي</span> </button>
+       </form><!-- Loading State -->
+       <div id="loadingState" class="hidden text-center py-8">
+        <div class="loading-spinner mx-auto mb-4"></div>
+        <p class="text-xl text-gray-600">جارٍ إعداد المخرج التعليمي...</p>
+       </div>
+      </div><!-- Document Preview -->
+      <div id="documentPreview" class="hidden document-preview">
+       <div id="documentContent"></div>
+       <div class="no-print mt-8 flex gap-4 justify-center"><button onclick="window.print()" class="btn-primary gradient-bg text-white px-8 py-3 rounded-lg text-lg font-bold"> 🖨️ طباعة </button> <button id="newDocBtn" class="bg-gray-600 hover:bg-gray-700 text-white px-8 py-3 rounded-lg text-lg font-bold"> 📝 إنشاء جديد </button>
+       </div>
+      </div>
+     </div><!-- History Section -->
+     <div class="lg:col-span-1">
+      <div class="bg-white rounded-2xl card-shadow p-6 no-print sticky top-6">
+       <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center justify-between"><span>📚 السجل الأخير</span> <span id="historyCount" class="text-sm bg-purple-100 text-purple-700 px-3 py-1 rounded-full">0</span></h3>
+       <div id="historyList" class="space-y-3 max-h-96 overflow-y-auto">
+        <p class="text-gray-500 text-center py-8">لا توجد سجلات بعد</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Configuration
+        const defaultConfig = {
+            app_title: "مُعِدّ الدروس والاختبارات",
+            welcome_message: "أهلاً بك في منصة إعداد التحاضير والاختبارات – المنهج السعودي",
+            subject_label: "المادة الدراسية",
+            stage_label: "المرحلة التعليمية",
+            grade_label: "الصف الدراسي",
+            submit_button_text: "إنشاء المخرج التعليمي"
+        };
+
+        let allRecords = [];
+
+        // Grade options based on stage
+        const gradesByStage = {
+            "ابتدائي": ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"],
+            "متوسط": ["الأول المتوسط", "الثاني المتوسط", "الثالث المتوسط"],
+            "ثانوي": ["الأول الثانوي", "الثاني الثانوي", "الثالث الثانوي"]
+        };
+
+        // Initialize Data SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                allRecords = data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                renderHistory();
+            }
+        };
+
+        // Initialize Element SDK
+        async function onConfigChange(config) {
+            document.getElementById('appTitle').textContent = config.app_title || defaultConfig.app_title;
+            document.getElementById('welcomeMessage').textContent = config.welcome_message || defaultConfig.welcome_message;
+            document.getElementById('subjectLabel').textContent = config.subject_label || defaultConfig.subject_label;
+            document.getElementById('stageLabel').textContent = config.stage_label || defaultConfig.stage_label;
+            document.getElementById('gradeLabel').textContent = config.grade_label || defaultConfig.grade_label;
+            document.getElementById('submitBtnText').textContent = config.submit_button_text || defaultConfig.submit_button_text;
+        }
+
+        window.elementSdk.init({
+            defaultConfig: defaultConfig,
+            onConfigChange: onConfigChange,
+            mapToCapabilities: (config) => ({
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            }),
+            mapToEditPanelValues: (config) => new Map([
+                ["app_title", config.app_title || defaultConfig.app_title],
+                ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+                ["subject_label", config.subject_label || defaultConfig.subject_label],
+                ["stage_label", config.stage_label || defaultConfig.stage_label],
+                ["grade_label", config.grade_label || defaultConfig.grade_label],
+                ["submit_button_text", config.submit_button_text || defaultConfig.submit_button_text]
+            ])
+        });
+
+        // Initialize app
+        async function initApp() {
+            const initResult = await window.dataSdk.init(dataHandler);
+            if (!initResult.isOk) {
+                console.error("Failed to initialize data SDK");
+            }
+        }
+
+        // Stage change handler
+        document.getElementById('stage').addEventListener('change', function() {
+            const gradeSelect = document.getElementById('grade');
+            gradeSelect.innerHTML = '<option value="">اختر الصف</option>';
+            
+            const grades = gradesByStage[this.value] || [];
+            grades.forEach(grade => {
+                const option = document.createElement('option');
+                option.value = grade;
+                option.textContent = `الصف ${grade}`;
+                gradeSelect.appendChild(option);
+            });
+        });
+
+        // Form submission
+        document.getElementById('preparationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (allRecords.length >= 999) {
+                showInlineMessage('تم الوصول للحد الأقصى (999 سجل). يرجى حذف بعض السجلات أولاً.');
+                return;
+            }
+
+            const formData = {
+                subject: document.getElementById('subject').value,
+                stage: document.getElementById('stage').value,
+                grade: document.getElementById('grade').value,
+                semester: document.getElementById('semester').value,
+                lessonTitle: document.getElementById('lessonTitle').value,
+                outputType: document.querySelector('input[name="outputType"]:checked').value
+            };
+
+            // Show loading
+            document.getElementById('preparationForm').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+
+            // Simulate processing
+            setTimeout(async () => {
+                const content = generateDocument(formData);
+                
+                // Save to data SDK
+                const createResult = await window.dataSdk.create({
+                    subject: formData.subject,
+                    stage: formData.stage,
+                    grade: formData.grade,
+                    semester: formData.semester,
+                    lessonTitle: formData.lessonTitle,
+                    outputType: formData.outputType,
+                    createdAt: new Date().toISOString()
+                });
+
+                if (createResult.isOk) {
+                    // Show document
+                    document.getElementById('documentContent').innerHTML = content;
+                    document.getElementById('documentPreview').classList.remove('hidden');
+                    document.getElementById('loadingState').classList.add('hidden');
+                } else {
+                    document.getElementById('loadingState').classList.add('hidden');
+                    document.getElementById('preparationForm').classList.remove('hidden');
+                    showInlineMessage('حدث خطأ أثناء الحفظ. يرجى المحاولة مرة أخرى.');
+                }
+            }, 2000);
+        });
+
+        // New document button
+        document.getElementById('newDocBtn').addEventListener('click', function() {
+            document.getElementById('documentPreview').classList.add('hidden');
+            document.getElementById('preparationForm').classList.remove('hidden');
+            document.getElementById('preparationForm').reset();
+        });
+
+        // Generate document content
+        function generateDocument(data) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ar-SA');
+            
+            let content = `
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23047857' opacity='0.1'/%3E%3Cpath d='M50 20 L60 40 L80 40 L65 52 L70 70 L50 58 L30 70 L35 52 L20 40 L40 40 Z' fill='%23047857'/%3E%3C/svg%3E" alt="شعار" style="width: 80px; height: 80px; margin: 0 auto;">
+                    <h1 style="color: #047857; font-size: 28px; margin: 20px 0 10px;">المملكة العربية السعودية</h1>
+                    <h2 style="color: #065f46; font-size: 22px; margin: 10px 0;">وزارة التعليم</h2>
+                    <p style="color: #6b7280; font-size: 16px; margin: 20px 0;">التاريخ: ${dateStr}</p>
+                </div>
+
+                <div style="background: #f0fdf4; padding: 20px; border-right: 4px solid #047857; margin-bottom: 30px; border-radius: 8px;">
+                    <h3 style="color: #047857; font-size: 20px; margin-bottom: 15px;">البيانات الأساسية</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div><strong>المادة:</strong> ${data.subject}</div>
+                        <div><strong>المرحلة:</strong> ${data.stage}</div>
+                        <div><strong>الصف:</strong> ${data.grade}</div>
+                        <div><strong>الفصل الدراسي:</strong> ${data.semester}</div>
+                    </div>
+                    <div style="margin-top: 15px;"><strong>عنوان الدرس/الوحدة:</strong> ${data.lessonTitle}</div>
+                    <div style="margin-top: 10px;"><strong>نوع المخرج:</strong> ${data.outputType}</div>
+                </div>
+            `;
+
+            if (data.outputType === 'تحضير' || data.outputType === 'كلاهما') {
+                content += generateLessonPlan(data);
+            }
+
+            if (data.outputType === 'اختبار' || data.outputType === 'كلاهما') {
+                content += generateExam(data);
+            }
+
+            return content;
+        }
+
+        // Generate lesson plan
+        function generateLessonPlan(data) {
+            return `
+                <div style="margin-top: 40px; page-break-before: always;">
+                    <h2 style="color: #047857; font-size: 24px; text-align: center; margin-bottom: 30px; border-bottom: 3px solid #047857; padding-bottom: 10px;">
+                        📋 تحضير الدرس
+                    </h2>
+
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: #065f46; font-size: 20px; margin-bottom: 15px; background: #ecfdf5; padding: 10px; border-radius: 6px;">🎯 نواتج التعلم</h3>
+                        <ul style="line-height: 2; padding-right: 25px;">
+                            <li>أن يتعرف الطالب على المفاهيم الأساسية في ${data.lessonTitle}</li>
+                            <li>أن يفهم الطالب العلاقة بين العناصر المختلفة للدرس</li>
+                            <li>أن يطبق الطالب ما تعلمه في مواقف حياتية</li>
+                            <li>أن يحلل الطالب المعلومات ويربط بينها</li>
+                        </ul>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: #065f46; font-size: 20px; margin-bottom: 15px; background: #ecfdf5; padding: 10px; border-radius: 6px;">📚 استراتيجيات التدريس</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div style="background: white; padding: 15px; border: 2px solid #d1fae5; border-radius: 8px;">
+                                <strong>التعلم النشط</strong>
+                                <p style="margin-top: 8px; color: #6b7280;">إشراك الطلاب في الأنشطة التفاعلية</p>
+                            </div>
+                            <div style="background: white; padding: 15px; border: 2px solid #d1fae5; border-radius: 8px;">
+                                <strong>التعلم التعاوني</strong>
+                                <p style="margin-top: 8px; color: #6b7280;">العمل ضمن مجموعات صغيرة</p>
+                            </div>
+                            <div style="background: white; padding: 15px; border: 2px solid #d1fae5; border-radius: 8px;">
+                                <strong>الحوار والمناقشة</strong>
+                                <p style="margin-top: 8px; color: #6b7280;">تبادل الأفكار والآراء</p>
+                            </div>
+                            <div style="background: white; padding: 15px; border: 2px solid #d1fae5; border-radius: 8px;">
+                                <strong>التفكير الناقد</strong>
+                                <p style="margin-top: 8px; color: #6b7280;">تحليل وتقييم المعلومات</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: #065f46; font-size: 20px; margin-bottom: 15px; background: #ecfdf5; padding: 10px; border-radius: 6px;">🎬 خطة سير الدرس</h3>
+                        
+                        <div style="margin-bottom: 20px; padding: 15px; border-right: 4px solid #10b981; background: #f0fdf4;">
+                            <h4 style="color: #047857; font-size: 18px; margin-bottom: 10px;">1️⃣ التمهيد (5 دقائق)</h4>
+                            <p>• عرض سؤال أو موقف مثير للتفكير يرتبط بموضوع الدرس</p>
+                            <p>• مراجعة سريعة للمعلومات السابقة ذات الصلة</p>
+                            <p>• توضيح أهداف الدرس للطلاب</p>
+                        </div>
+
+                        <div style="margin-bottom: 20px; padding: 15px; border-right: 4px solid #10b981; background: #f0fdf4;">
+                            <h4 style="color: #047857; font-size: 18px; margin-bottom: 10px;">2️⃣ العرض (20 دقيقة)</h4>
+                            <p>• شرح المفاهيم الأساسية باستخدام أمثلة من الحياة اليومية</p>
+                            <p>• استخدام الوسائل التعليمية المتاحة على منصة مدرستي</p>
+                            <p>• إجراء مناقشات تفاعلية مع الطلاب</p>
+                            <p>• عرض تطبيقات عملية للموضوع</p>
+                        </div>
+
+                        <div style="margin-bottom: 20px; padding: 15px; border-right: 4px solid #10b981; background: #f0fdf4;">
+                            <h4 style="color: #047857; font-size: 18px; margin-bottom: 10px;">3️⃣ التدريب (10 دقائق)</h4>
+                            <p>• تقسيم الطلاب إلى مجموعات عمل</p>
+                            <p>• تطبيق أنشطة وتمارين متنوعة</p>
+                            <p>• حل أمثلة وتدريبات من الكتاب المدرسي</p>
+                            <p>• متابعة عمل المجموعات وتقديم الدعم</p>
+                        </div>
+
+                        <div style="padding: 15px; border-right: 4px solid #10b981; background: #f0fdf4;">
+                            <h4 style="color: #047857; font-size: 18px; margin-bottom: 10px;">4️⃣ الإغلاق (5 دقائق)</h4>
+                            <p>• تلخيص النقاط الرئيسية للدرس</p>
+                            <p>• الإجابة على أسئلة الطلاب واستفساراتهم</p>
+                            <p>• تقييم فهم الطلاب من خلال أسئلة سريعة</p>
+                            <p>• إعطاء واجب منزلي مرتبط بالدرس</p>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: #065f46; font-size: 20px; margin-bottom: 15px; background: #ecfdf5; padding: 10px; border-radius: 6px;">💻 الوسائل التعليمية</h3>
+                        <div style="background: white; padding: 20px; border: 2px solid #d1fae5; border-radius: 8px;">
+                            <p>• العروض التقديمية التفاعلية على منصة مدرستي</p>
+                            <p>• الفيديوهات التعليمية والمحتوى الرقمي</p>
+                            <p>• الأنشطة التفاعلية والاختبارات الإلكترونية</p>
+                            <p>• الكتاب المدرسي والمصادر الإثرائية</p>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: #065f46; font-size: 20px; margin-bottom: 15px; background: #ecfdf5; padding: 10px; border-radius: 6px;">✅ التقويم</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div style="background: white; padding: 15px; border: 2px solid #d1fae5; border-radius: 8px;">
+                                <strong>التقويم التشخيصي</strong>
+                                <p style="margin-top: 8px; color: #6b7280;">تقييم المعرفة السابقة</p>
+                            </div>
+                            <div style="background: white; padding: 15px; border: 2px solid #d1fae5; border-radius: 8px;">
+                                <strong>التقويم البنائي</strong>
+                                <p style="margin-top: 8px; color: #6b7280;">متابعة الفهم خلال الدرس</p>
+                            </div>
+                            <div style="background: white; padding: 15px; border: 2px solid #d1fae5; border-radius: 8px;">
+                                <strong>التقويم الختامي</strong>
+                                <p style="margin-top: 8px; color: #6b7280;">تقييم نواتج التعلم</p>
+                            </div>
+                            <div style="background: white; padding: 15px; border: 2px solid #d1fae5; border-radius: 8px;">
+                                <strong>الواجب المنزلي</strong>
+                                <p style="margin-top: 8px; color: #6b7280;">تعزيز وممارسة المهارات</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 style="color: #065f46; font-size: 20px; margin-bottom: 15px; background: #ecfdf5; padding: 10px; border-radius: 6px;">🌟 مهارات القرن الحادي والعشرين</h3>
+                        <div style="background: white; padding: 20px; border: 2px solid #d1fae5; border-radius: 8px;">
+                            <p><strong>التفكير الناقد:</strong> تحليل المعلومات واتخاذ القرارات المدروسة</p>
+                            <p style="margin-top: 10px;"><strong>التواصل:</strong> التعبير عن الأفكار بوضوح والاستماع الفعال</p>
+                            <p style="margin-top: 10px;"><strong>التعاون:</strong> العمل بفعالية ضمن الفريق</p>
+                            <p style="margin-top: 10px;"><strong>الإبداع:</strong> توليد أفكار جديدة وحلول مبتكرة</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Generate exam
+        function generateExam(data) {
+            const questions = generateQuestions(data);
+            
+            let examContent = `
+                <div style="margin-top: 40px; page-break-before: always;">
+                    <h2 style="color: #7c3aed; font-size: 24px; text-align: center; margin-bottom: 30px; border-bottom: 3px solid #7c3aed; padding-bottom: 10px;">
+                        📝 نموذج الاختبار
+                    </h2>
+
+                    <div style="background: #faf5ff; padding: 20px; border-right: 4px solid #7c3aed; margin-bottom: 30px; border-radius: 8px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div><strong>اسم الطالب:</strong> ___________________</div>
+                            <div><strong>الصف:</strong> ${data.grade}</div>
+                            <div><strong>المادة:</strong> ${data.subject}</div>
+                            <div><strong>عدد الأسئلة:</strong> ${questions.length}</div>
+                        </div>
+                        <div style="margin-top: 15px;"><strong>الدرجة:</strong> ___ من ${questions.length * 2}</div>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: #6b21a8; font-size: 20px; margin-bottom: 15px; background: #f3e8ff; padding: 10px; border-radius: 6px;">📊 جدول المواصفات</h3>
+                        <table style="width: 100%; border-collapse: collapse; background: white;">
+                            <thead>
+                                <tr style="background: #7c3aed; color: white;">
+                                    <th style="padding: 12px; border: 1px solid #ddd;">المستوى المعرفي</th>
+                                    <th style="padding: 12px; border: 1px solid #ddd;">عدد الأسئلة</th>
+                                    <th style="padding: 12px; border: 1px solid #ddd;">النسبة المئوية</th>
+                                    <th style="padding: 12px; border: 1px solid #ddd;">الدرجة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">التذكر</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">2</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">20%</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">4</td>
+                                </tr>
+                                <tr style="background: #faf5ff;">
+                                    <td style="padding: 10px; border: 1px solid #ddd;">الفهم</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">4</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">40%</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">8</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid #ddd;">التطبيق</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">3</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">30%</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">6</td>
+                                </tr>
+                                <tr style="background: #faf5ff;">
+                                    <td style="padding: 10px; border: 1px solid #ddd;">التحليل</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">1</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">10%</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">2</td>
+                                </tr>
+                                <tr style="background: #7c3aed; color: white; font-weight: bold;">
+                                    <td style="padding: 10px; border: 1px solid #ddd;">المجموع</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">10</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">100%</td>
+                                    <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">20</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: #6b21a8; font-size: 20px; margin-bottom: 20px; background: #f3e8ff; padding: 10px; border-radius: 6px;">❓ الأسئلة</h3>
+            `;
+
+            questions.forEach((q, index) => {
+                examContent += `
+                    <div style="margin-bottom: 25px; padding: 20px; background: white; border: 2px solid #e9d5ff; border-radius: 8px;">
+                        <p style="font-weight: bold; color: #7c3aed; margin-bottom: 15px;">السؤال ${index + 1}: ${q.question}</p>
+                        ${q.type === 'multiple' ? `
+                            <div style="padding-right: 20px;">
+                                <p style="margin: 8px 0;">أ) ${q.options[0]}</p>
+                                <p style="margin: 8px 0;">ب) ${q.options[1]}</p>
+                                <p style="margin: 8px 0;">ج) ${q.options[2]}</p>
+                                <p style="margin: 8px 0;">د) ${q.options[3]}</p>
+                            </div>
+                        ` : ''}
+                        <div style="margin-top: 15px; padding: 10px; background: #faf5ff; border-radius: 6px;">
+                            <small style="color: #6b21a8;"><strong>المستوى المعرفي:</strong> ${q.level}</small>
+                            <small style="color: #6b21a8; margin-right: 20px;"><strong>الدرجة:</strong> 2</small>
+                        </div>
+                    </div>
+                `;
+            });
+
+            examContent += `
+                    </div>
+
+                    <div style="page-break-before: always; margin-top: 40px;">
+                        <h3 style="color: #047857; font-size: 20px; margin-bottom: 20px; background: #ecfdf5; padding: 10px; border-radius: 6px;">✅ نموذج الإجابة</h3>
+            `;
+
+            questions.forEach((q, index) => {
+                examContent += `
+                    <div style="margin-bottom: 20px; padding: 15px; background: #f0fdf4; border-right: 4px solid #047857; border-radius: 8px;">
+                        <p style="font-weight: bold; color: #047857;">السؤال ${index + 1}:</p>
+                        <p style="margin-top: 8px; color: #065f46;"><strong>الإجابة:</strong> ${q.answer}</p>
+                    </div>
+                `;
+            });
+
+            examContent += `
+                    </div>
+                </div>
+            `;
+
+            return examContent;
+        }
+
+        // Generate questions based on subject
+        function generateQuestions(data) {
+            const questions = [];
+            const subject = data.subject;
+            const lessonTitle = data.lessonTitle;
+
+            if (subject.includes('رياضيات') || subject.includes('علوم') || subject.includes('فيزياء') || subject.includes('كيمياء')) {
+                questions.push(
+                    {
+                        type: 'multiple',
+                        question: `ما هو المفهوم الأساسي في ${lessonTitle}؟`,
+                        options: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'],
+                        answer: 'الخيار الأول',
+                        level: 'تذكر'
+                    },
+                    {
+                        type: 'multiple',
+                        question: `أي من العبارات التالية صحيحة حول ${lessonTitle}؟`,
+                        options: ['العبارة الأولى', 'العبارة الثانية', 'العبارة الثالثة', 'جميع ما سبق'],
+                        answer: 'جميع ما سبق',
+                        level: 'فهم'
+                    },
+                    {
+                        type: 'essay',
+                        question: `اشرح كيف يمكن تطبيق ${lessonTitle} في الحياة اليومية؟`,
+                        answer: 'يقوم الطالب بشرح التطبيقات العملية مع إعطاء أمثلة واقعية',
+                        level: 'فهم'
+                    }
+                );
+            } else if (subject.includes('عربية')) {
+                questions.push(
+                    {
+                        type: 'multiple',
+                        question: `ما هو الهدف الرئيسي من دراسة ${lessonTitle}؟`,
+                        options: ['تحسين المهارات اللغوية', 'فهم القواعد', 'تطوير القراءة', 'جميع ما سبق'],
+                        answer: 'جميع ما سبق',
+                        level: 'فهم'
+                    },
+                    {
+                        type: 'essay',
+                        question: `اذكر ثلاث فوائد من تعلم ${lessonTitle}؟`,
+                        answer: 'الطالب يذكر ثلاث فوائد واضحة مع الشرح',
+                        level: 'تذكر'
+                    }
+                );
+            } else if (subject.includes('قرآن') || subject.includes('فقه') || subject.includes('توحيد') || subject.includes('حديث')) {
+                questions.push(
+                    {
+                        type: 'multiple',
+                        question: `ما هي الفائدة من تعلم ${lessonTitle}؟`,
+                        options: ['تقوية الإيمان', 'فهم الدين', 'تطبيق الأحكام', 'جميع ما سبق'],
+                        answer: 'جميع ما سبق',
+                        level: 'فهم'
+                    },
+                    {
+                        type: 'essay',
+                        question: `كيف يمكن تطبيق ما تعلمته من ${lessonTitle} في حياتك؟`,
+                        answer: 'الطالب يوضح التطبيقات العملية مع ذكر أمثلة',
+                        level: 'تطبيق'
+                    }
+                );
+            }
+
+            // Add more questions to reach 10
+            while (questions.length < 10) {
+                questions.push({
+                    type: questions.length % 2 === 0 ? 'multiple' : 'essay',
+                    question: `سؤال رقم ${questions.length + 1} حول ${lessonTitle}`,
+                    options: questions.length % 2 === 0 ? ['خيار أ', 'خيار ب', 'خيار ج', 'خيار د'] : null,
+                    answer: questions.length % 2 === 0 ? 'خيار أ' : 'إجابة نموذجية يقدمها الطالب',
+                    level: ['تذكر', 'فهم', 'تطبيق', 'تحليل'][questions.length % 4]
+                });
+            }
+
+            return questions;
+        }
+
+        // Render history
+        function renderHistory() {
+            const historyList = document.getElementById('historyList');
+            const historyCount = document.getElementById('historyCount');
+            
+            historyCount.textContent = allRecords.length;
+
+            if (allRecords.length === 0) {
+                historyList.innerHTML = '<p class="text-gray-500 text-center py-8">لا توجد سجلات بعد</p>';
+                return;
+            }
+
+            historyList.innerHTML = allRecords.map(record => `
+                <div class="history-item p-4 border-2 border-purple-100 rounded-lg cursor-pointer" data-id="${record.__backendId}">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex-1">
+                            <h4 class="font-bold text-gray-800">${record.lessonTitle}</h4>
+                            <p class="text-sm text-gray-600">${record.subject} - ${record.grade}</p>
+                        </div>
+                        <button onclick="deleteRecord('${record.__backendId}')" class="text-red-500 hover:text-red-700 font-bold">×</button>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-gray-500">
+                        <span>${record.outputType}</span>
+                        <span>${new Date(record.createdAt).toLocaleDateString('ar-SA')}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Delete record
+        window.deleteRecord = async function(id) {
+            const record = allRecords.find(r => r.__backendId === id);
+            if (!record) return;
+
+            const deleteBtn = event.target;
+            const originalText = deleteBtn.textContent;
+            deleteBtn.textContent = '...';
+            deleteBtn.disabled = true;
+
+            const result = await window.dataSdk.delete(record);
+            
+            if (!result.isOk) {
+                deleteBtn.textContent = originalText;
+                deleteBtn.disabled = false;
+                showInlineMessage('حدث خطأ أثناء الحذف');
+            }
+        };
+
+        // Show inline message
+        function showInlineMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'fixed top-6 left-1/2 transform -translate-x-1/2 bg-purple-600 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            messageDiv.textContent = message;
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // Initialize on page load
+        initApp();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b00a07d11ff5458',t:'MTc2NjA4MTUzMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
